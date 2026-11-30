@@ -247,7 +247,8 @@ export function createChromaFilterBank(
   }
 
   if (baseC) {
-    weights = [...weights.slice(3), ...weights.slice(0, 3)];
+    var baseCShift = Math.round((3 * numFilters) / 12);
+    weights = [...weights.slice(baseCShift), ...weights.slice(0, baseCShift)];
   }
 
   return weights.map((row) => row.slice(0, numOutputBins));
