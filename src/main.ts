@@ -319,8 +319,8 @@ const Meyda: Meyda = {
     // Recalculate mel bank if buffer length changed
     if (
       typeof this.melFilterBank == "undefined" ||
-      this.barkScale.length != this.bufferSize ||
-      this.melFilterBank.length != this.melBands
+      this.melFilterBank.length != this.melBands ||
+      this.melFilterBank[0].length != Math.floor(this.bufferSize / 2) + 1
     ) {
       this.melFilterBank = utilities.createMelFilterBank(
         Math.max(this.melBands, this.numberOfMFCCCoefficients),
@@ -332,7 +332,8 @@ const Meyda: Meyda = {
     // Recalculate chroma bank if buffer length changed
     if (
       typeof this.chromaFilterBank == "undefined" ||
-      this.chromaFilterBank.length != this.chromaBands
+      this.chromaFilterBank.length != this.chromaBands ||
+      this.chromaFilterBank[0].length != Math.floor(this.bufferSize / 2) + 1
     ) {
       this.chromaFilterBank = utilities.createChromaFilterBank(
         this.chromaBands,
