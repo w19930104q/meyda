@@ -146,15 +146,24 @@ export function createMelFilterBank(
 
     // Find the corresponding bins
     fftBinsOfFreq[i] = Math.floor(
-      ((bufferSize + 1) * melValuesInFreq[i]) / sampleRate
+      (bufferSize * melValuesInFreq[i]) / sampleRate
     );
+  }
+
+  // Enforce strictly increasing bin indices so that every triangular filter
+  // spans at least one bin — prevents degenerate all-zero bands when
+  // multiple Mel centres collapse into the same FFT bin at low resolution.
+  for (let i = 1; i < fftBinsOfFreq.length; i++) {
+    if (fftBinsOfFreq[i] <= fftBinsOfFreq[i - 1]) {
+      fftBinsOfFreq[i] = fftBinsOfFreq[i - 1] + 1;
+    }
   }
 
   var filterBank: number[][] = new Array(numFilters);
   for (let j = 0; j < filterBank.length; j++) {
-    // Create a two dimensional array of size numFilters * (buffersize/2)+1
+    // Create a two dimensional array of size numFilters * (buffersize/2)
     // pre-populating the arrays with 0s.
-    filterBank[j] = new Array(bufferSize / 2 + 1).fill(0);
+    filterBank[j] = new Array(bufferSize / 2).fill(0);
 
     //creating the lower and upper slopes for each bin
     for (let i = fftBinsOfFreq[j]; i < fftBinsOfFreq[j + 1]; i++) {
